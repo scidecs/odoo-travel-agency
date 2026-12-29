@@ -1,0 +1,68 @@
+id,name,model_id,group_id/id,operation,domain
+access_travel_usage_settings_system,travel.usage.settings system,travel.usage.settings,base.group_system,crud,
+access_travel_service_type_consultant,travel.service.type consultant,travel.service.type,scidecs_travel.group_travel_consultant,r,
+access_travel_service_type_manager,travel.service.type manager,travel.service.type,scidecs_travel.group_travel_manager,crud,
+access_travel_destination_consultant,travel.destination consultant,travel.destination,scidecs_travel.group_travel_consultant,r,
+access_travel_destination_manager,travel.destination manager,travel.destination,scidecs_travel.group_travel_manager,crud,
+access_travel_terms_consultant,travel.terms consultant,travel.terms,scidecs_travel.group_travel_consultant,r,
+access_travel_terms_manager,travel.terms manager,travel.terms,scidecs_travel.group_travel_manager,crud,
+access_travel_terms_rule_consultant,travel.terms.rule consultant,travel.terms.rule,scidecs_travel.group_travel_consultant,r,
+access_travel_terms_rule_manager,travel.terms.rule manager,travel.terms.rule,scidecs_travel.group_travel_manager,crud,
+access_travel_destination_documents,travel.destination documents,travel.destination,scidecs_travel.group_travel_documents,r,
+access_travel_visa_type_consultant,travel.visa.type consultant,travel.visa.type,scidecs_travel.group_travel_consultant,r,
+access_travel_visa_type_documents,travel.visa.type documents,travel.visa.type,scidecs_travel.group_travel_documents,r,
+access_travel_visa_type_manager,travel.visa.type manager,travel.visa.type,scidecs_travel.group_travel_manager,crud,
+access_travel_visa_type_document_consultant,travel.visa.type.document consultant,travel.visa.type.document,scidecs_travel.group_travel_consultant,r,
+access_travel_visa_type_document_documents,travel.visa.type.document documents,travel.visa.type.document,scidecs_travel.group_travel_documents,r,
+access_travel_visa_type_document_manager,travel.visa.type.document manager,travel.visa.type.document,scidecs_travel.group_travel_manager,crud,
+access_travel_package_consultant,travel.package consultant,travel.package,scidecs_travel.group_travel_consultant,r,
+access_travel_package_manager,travel.package manager,travel.package,scidecs_travel.group_travel_manager,crud,
+access_travel_departure_consultant,travel.departure consultant,travel.departure,scidecs_travel.group_travel_consultant,r,
+access_travel_departure_manager,travel.departure manager,travel.departure,scidecs_travel.group_travel_manager,crud,
+access_travel_enquiry_consultant,travel.enquiry consultant,travel.enquiry,scidecs_travel.group_travel_consultant,cru,
+access_travel_enquiry_manager,travel.enquiry manager,travel.enquiry,scidecs_travel.group_travel_manager,crud,
+access_travel_quote_consultant,travel.quote consultant,travel.quote,scidecs_travel.group_travel_consultant,cru,
+access_travel_quote_manager,travel.quote manager,travel.quote,scidecs_travel.group_travel_manager,crud,
+access_travel_booking_consultant,travel.booking consultant,travel.booking,scidecs_travel.group_travel_consultant,cru,
+access_travel_booking_manager,travel.booking manager,travel.booking,scidecs_travel.group_travel_manager,crud,
+access_travel_option_consultant,travel.option consultant,travel.option,scidecs_travel.group_travel_consultant,crud,
+access_travel_instalment_consultant,travel.instalment consultant,travel.instalment,scidecs_travel.group_travel_consultant,crud,
+access_travel_passenger_consultant,travel.passenger consultant,travel.passenger,scidecs_travel.group_travel_consultant,crud,
+access_travel_traveller_consultant,travel.traveller consultant,travel.traveller,scidecs_travel.group_travel_consultant,cru,
+access_travel_traveller_documents,travel.traveller documents,travel.traveller,scidecs_travel.group_travel_documents,cru,
+access_travel_traveller_manager,travel.traveller manager,travel.traveller,scidecs_travel.group_travel_manager,crud,
+access_travel_passport_documents,travel.passport documents,travel.passport,scidecs_travel.group_travel_documents,crud,
+access_travel_visa_documents,travel.visa documents,travel.visa,scidecs_travel.group_travel_documents,cru,
+access_travel_visa_manager,travel.visa manager,travel.visa,scidecs_travel.group_travel_manager,crud,
+access_travel_visa_document_documents,travel.visa.document documents,travel.visa.document,scidecs_travel.group_travel_documents,crud,
+access_travel_deadline_consultant,travel.deadline consultant,travel.deadline,scidecs_travel.group_travel_consultant,r,
+access_travel_payment_consultant,travel.payment consultant,travel.payment,scidecs_travel.group_travel_consultant,crud,
+access_travel_visa_start_consultant,travel.visa.start consultant,travel.visa.start,scidecs_travel.group_travel_consultant,crud,
+access_travel_cancel_consultant,travel.cancel consultant,travel.cancel,scidecs_travel.group_travel_consultant,crud,
+access_travel_cancel_line_consultant,travel.cancel.line consultant,travel.cancel.line,scidecs_travel.group_travel_consultant,crud,
+access_travel_day_consultant,travel.day consultant,travel.day,scidecs_travel.group_travel_consultant,r,
+access_travel_day_consultant_own,travel.day consultant own,travel.day,scidecs_travel.group_travel_consultant,cud,"[('package_id', '=', False)]"
+access_travel_day_manager,travel.day manager,travel.day,scidecs_travel.group_travel_manager,crud,
+access_travel_service_consultant,travel.service consultant,travel.service,scidecs_travel.group_travel_consultant,r,
+access_travel_service_consultant_own,travel.service consultant own,travel.service,scidecs_travel.group_travel_consultant,cud,"[('package_id', '=', False), ('departure_id', '=', False)]"
+access_travel_service_manager,travel.service manager,travel.service,scidecs_travel.group_travel_manager,crud,
+rule_travel_enquiry_company,travel.enquiry company,travel.enquiry,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_quote_company,travel.quote company,travel.quote,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_option_company,travel.option company,travel.option,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_package_company,travel.package company,travel.package,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_departure_company,travel.departure company,travel.departure,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_booking_company,travel.booking company,travel.booking,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_instalment_company,travel.instalment company,travel.instalment,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_passenger_company,travel.passenger company,travel.passenger,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_traveller_company,travel.traveller company,travel.traveller,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_passport_company,travel.passport company,travel.passport,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_visa_company,travel.visa company,travel.visa,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_visa_document_company,travel.visa.document company,travel.visa.document,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_deadline_company,travel.deadline company,travel.deadline,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_day_company,travel.day company,travel.day,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_service_company,travel.service company,travel.service,,crud,"[('company_id', 'in', company_ids)]"
+rule_travel_service_type_company,travel.service.type company,travel.service.type,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_travel_terms_company,travel.terms company,travel.terms,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_travel_terms_rule_company,travel.terms.rule company,travel.terms.rule,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_travel_visa_type_company,travel.visa.type company,travel.visa.type,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_travel_visa_type_document_company,travel.visa.type.document company,travel.visa.type.document,,crud,"[('company_id', 'in', company_ids + [False])]"
