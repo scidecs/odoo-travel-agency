@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_traveller_list" model="ir.ui.view">
+        <field name="name">travel.traveller.list</field>
+        <field name="model">travel.traveller</field>
+        <field name="arch" type="xml">
+            <list string="Travellers">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <field name="wishes" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_travel_traveller_form" model="ir.ui.view">
+        <field name="name">travel.traveller.form</field>
+        <field name="model">travel.traveller</field>
+        <field name="arch" type="xml">
+            <form string="Traveller">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="As written in the passport"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="wishes"/>
+                        </group>
+                        <group groups="scidecs_travel.group_travel_documents">
+                            <field name="birth_date"/>
+                            <field name="nationality_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" groups="!scidecs_travel.group_travel_documents">Passports are entered and seen by colleagues with the role Passports and Visas.</p>
+                    <notebook>
+                        <page string="Passports" name="passports" groups="scidecs_travel.group_travel_documents">
+                            <field name="passport_ids">
+                                <list>
+                                    <field name="number"/>
+                                    <field name="country_id"/>
+                                    <field name="issued_on"/>
+                                    <field name="valid_until"/>
+                                </list>
+                                <form string="Passport">
+                                    <group>
+                                        <group>
+                                            <field name="number"/>
+                                            <field name="country_id" options="{'no_create': True, 'no_open': True}"/>
+                                        </group>
+                                        <group>
+                                            <field name="issued_on"/>
+                                            <field name="valid_until"/>
+                                            <field name="scan" filename="scan_name"/>
+                                            <field name="scan_name" invisible="1"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Visas" name="visas" groups="scidecs_travel.group_travel_documents">
+                            <field name="visa_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="type_id"/>
+                                    <field name="valid_from"/>
+                                    <field name="valid_until"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-danger="state == 'refused'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Trips" name="trips" groups="scidecs_travel.group_travel_consultant">
+                            <field name="passenger_ids" readonly="1">
+                                <list>
+                                    <field name="booking_id"/>
+                                    <field name="kind"/>
+                                    <field name="room"/>
+                                    <field name="ticket"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_traveller_search" model="ir.ui.view">
+        <field name="name">travel.traveller.search</field>
+        <field name="model">travel.traveller</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="phone"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_partner" string="Customer" context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_traveller" model="ir.actions.act_window">
+        <field name="name">Travellers</field>
+        <field name="res_model">travel.traveller</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the people who travel</p>
+            <p>A family is one customer with several travellers. Their passports stay with them for the next trip.</p>
+        </field>
+    </record>
+
+    <record id="view_travel_visa_kanban" model="ir.ui.view">
+        <field name="name">travel.visa.kanban</field>
+        <field name="model">travel.visa</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="0" records_draggable="0" group_create="0" group_edit="0" group_delete="0"><field name="state" invisible="1"/>
+                <field name="late"/>
+                <field name="missing_count"/>
+                <field name="warning"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="traveller_id" class="fw-bold"/>
+                        <field name="type_id" class="text-muted"/>
+                        <div>Departure <field name="date_from"/></div>
+                        <div invisible="state not in ('papers', 'ready')">Hand in by <field name="submit_by" decoration-danger="late"/></div>
+                        <div invisible="state != 'submitted'">Answer expected <field name="expected_on"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="badge text-bg-warning" invisible="not missing_count"><field name="missing_count"/> missing</span>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_travel_visa_list" model="ir.ui.view">
+        <field name="name">travel.visa.list</field>
+        <field name="model">travel.visa</field>
+        <field name="arch" type="xml">
+            <list string="Visas" create="0" decoration-danger="late">
+                <field name="late" column_invisible="1"/>
+                <field name="name"/>
+                <field name="traveller_id"/>
+                <field name="type_id"/>
+                <field name="booking_ref"/>
+                <field name="date_from"/>
+                <field name="submit_by"/>
+                <field name="missing_count"/>
+                <field name="passport_place" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('papers', 'ready')" decoration-warning="state == 'submitted'" decoration-success="state == 'approved'"
+                       decoration-danger="state == 'refused'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_travel_visa_form" model="ir.ui.view">
+        <field name="name">travel.visa.form</field>
+        <field name="model">travel.visa</field>
+        <field name="arch" type="xml">
+            <form string="Visa Application" create="0">
+                <header>
+                    <button name="action_ready" type="object" string="Papers Complete" class="btn-primary" invisible="state != 'papers'"/>
+                    <button name="action_submit" type="object" string="Handed In" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_approve" type="object" string="Approved" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_refuse" type="object" string="Refused" invisible="state != 'submitted'"/>
+                    <button name="action_back" type="object" string="Start Again" invisible="state == 'papers'" confirm="Go back to collecting papers?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('papers', 'ready', 'submitted')" confirm="Cancel this application?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="papers,ready,submitted,approved"/>
+                </header>
+                <field name="warning" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not warning"><field name="warning" readonly="1" nolabel="1"/></div>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="missing_count" invisible="1"/>
+                    <div class="oe_title"><span class="text-muted"><field name="name"/></span><h1><field name="traveller_id" options="{'no_create': True}" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="type_id" options="{'no_create': True, 'no_open': True}" readonly="state != 'papers'"/>
+                            <field name="booking_ref"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="passport_place"/>
+                        </group>
+                        <group>
+                            <field name="submit_by"/>
+                            <field name="submitted_on" invisible="not submitted_on"/>
+                            <field name="expected_on"/>
+                            <field name="reference"/>
+                            <field name="valid_from" invisible="state not in ('submitted', 'approved')"/>
+                            <field name="valid_until" invisible="state not in ('submitted', 'approved')"/>
+                            <field name="entries" invisible="state not in ('submitted', 'approved')"/>
+                            <field name="scan" filename="scan_name" invisible="state not in ('submitted', 'approved')"/>
+                            <field name="scan_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Papers" name="papers">
+                            <field name="document_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="needed"/>
+                                    <field name="state" widget="badge" decoration-warning="state == 'missing' and needed" decoration-success="state == 'received'"/>
+                                    <button name="action_received" type="object" string="Received" class="btn-link" invisible="state == 'received'"/>
+                                    <field name="received_on"/>
+                                    <field name="scan" widget="binary" filename="scan_name"/>
+                                    <field name="scan_name" column_invisible="1"/>
+                                </list>
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <field name="name" class="fw-bold"/>
+                                            <field name="state" widget="badge" decoration-warning="state == 'missing'" decoration-success="state == 'received'"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_visa_search" model="ir.ui.view">
+        <field name="name">travel.visa.search</field>
+        <field name="model">travel.visa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="traveller_id"/>
+                <field name="reference"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <filter name="running" string="Running" domain="[('state', 'in', ('papers', 'ready', 'submitted'))]"/>
+                <filter name="missing" string="Papers Missing" domain="[('missing_count', '>', 0), ('state', '=', 'papers')]"/>
+                <filter name="at_consulate" string="Passport at the Consulate" domain="[('passport_place', '=', 'consulate')]"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_type" string="Kind of Visa" context="{'group_by': 'type_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_visa" model="ir.actions.act_window">
+        <field name="name">Visas</field>
+        <field name="res_model">travel.visa</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No visa applications yet</p>
+            <p>Open a booking, enter the travellers and press Start Visas. Each traveller gets a list of papers.</p>
+        </field>
+    </record>
+</odoo>

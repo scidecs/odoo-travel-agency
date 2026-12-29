@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_service_form" model="ir.ui.view">
+        <field name="name">travel.service.form</field>
+        <field name="model">travel.service</field>
+        <field name="arch" type="xml">
+            <form string="Service">
+                <header>
+                    <button name="action_confirm" type="object" string="Supplier Confirmed" class="btn-primary" invisible="state != 'planned' or (not booking_id and not departure_id) or not id"/>
+                    <button name="action_unconfirm" type="object" string="Not Confirmed" invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,confirmed" invisible="not booking_id and not departure_id"/>
+                </header>
+                <sheet>
+                    <field name="option_id" invisible="1"/>
+                    <field name="package_id" invisible="1"/>
+                    <field name="departure_id" invisible="1"/>
+                    <field name="booking_id" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="kind" invisible="1"/>
+                    <field name="foreign" invisible="1"/>
+                    <field name="billed" invisible="1"/>
+                    <field name="is_fare" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="type_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="name" placeholder="Beach hotel, sea view"/>
+                            <field name="supplier_id" context="{'default_supplier_rank': 1}"/>
+                            <field name="details" placeholder="Double room with breakfast"/>
+                            <field name="place_from" string="From" invisible="kind not in ('flight', 'transfer')"/>
+                            <field name="place_to" string="To" invisible="kind not in ('flight', 'transfer')"/>
+                        </group>
+                        <group>
+                            <field name="day"/>
+                            <field name="date" invisible="package_id"/>
+                            <field name="nights" invisible="kind != 'hotel'"/>
+                            <field name="time_from" widget="float_time"/>
+                            <field name="time_to" widget="float_time" invisible="kind == 'hotel'"/>
+                            <field name="basis"/>
+                            <field name="quantity" readonly="basis != 'each'" force_save="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Supplier side">
+                            <field name="cost_currency_id" groups="base.group_multi_currency" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="rate" invisible="not foreign"/>
+                            <field name="cost_unit"/>
+                            <field name="supplier_total" string="Cost in All"/>
+                            <field name="cancel_policy"/>
+                            <field name="free_until" invisible="cancel_policy != 'until' or (not booking_id and not departure_id)" required="cancel_policy == 'until' and (booking_id or departure_id)"/>
+                            <field name="late_percent" invisible="cancel_policy != 'until'"/>
+                        </group>
+                        <group string="Customer side" invisible="departure_id">
+                            <field name="price_agreed" invisible="1"/>
+                            <field name="markup" invisible="price_agreed"/>
+                            <field name="price_unit"/>
+                            <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="amount_total" string="Price in All"/>
+                            <field name="nonrefundable"/>
+                        </group>
+                    </group>
+                    <group invisible="not booking_id and not departure_id">
+                        <group string="Dates of the supplier">
+                            <field name="supplier_ref"/>
+                            <field name="confirm_by"/>
+                            <field name="deposit"/>
+                            <field name="deposit_by"/>
+                            <field name="balance_by"/>
+                        </group>
+                        <group string="Supplier bill">
+                            <field name="supplier_paid"/>
+                            <field name="deposit_left" string="Deposit Still to Pay"/>
+                            <field name="balance_left" string="Rest Still to Pay"/>
+                            <field name="cost"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_travel_service_kanban" model="ir.ui.view">
+        <field name="name">travel.service.kanban</field>
+        <field name="model">travel.service</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="currency_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between"><field name="name" class="fw-bold"/><field name="date"/></div>
+                        <field name="supplier_id" class="text-muted"/>
+                        <div class="d-flex justify-content-between">
+                            <field name="state" widget="badge" decoration-warning="state == 'planned'" decoration-success="state == 'confirmed'"/>
+                            <field name="amount_total" widget="monetary"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_travel_service_list" model="ir.ui.view">
+        <field name="name">travel.service.list</field>
+        <field name="model">travel.service</field>
+        <field name="arch" type="xml">
+            <list string="Supplier Services" create="0" delete="0" decoration-muted="state == 'cancelled'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="kind" optional="hide" string="Kind"/>
+                <field name="supplier_id"/>
+                <field name="booking_id" optional="show"/>
+                <field name="departure_id" optional="show"/>
+                <field name="supplier_ref" optional="show" string="Confirmation"/>
+                <field name="confirm_by" optional="hide"/>
+                <field name="balance_by" optional="show"/>
+                <field name="cost_currency_id" column_invisible="1"/>
+                <field name="supplier_total" optional="show" string="Cost"/>
+                <field name="balance_left" optional="hide" string="Rest Still to Pay"/>
+                <field name="billed" optional="hide" string="Billed"/>
+                <field name="state" widget="badge" width="110px" decoration-warning="state == 'planned'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_travel_service_search" model="ir.ui.view">
+        <field name="name">travel.service.search</field>
+        <field name="model">travel.service</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="supplier_id"/>
+                <field name="booking_id"/>
+                <field name="supplier_ref"/>
+                <filter name="planned" string="To Confirm" domain="[('state', '=', 'planned')]"/>
+                <filter name="no_bill" string="Without a Bill" domain="[('billed', '=', False), ('supplier_id', '!=', False), ('state', '!=', 'cancelled')]"/>
+                <separator/>
+                <filter name="hotel" string="Hotels" domain="[('kind', '=', 'hotel')]"/>
+                <filter name="flight" string="Flights" domain="[('kind', '=', 'flight')]"/>
+                <filter name="group_supplier" string="Supplier" context="{'group_by': 'supplier_id'}"/>
+                <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                <filter name="group_date" string="Date" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_travel_service" model="ir.actions.act_window">
+        <field name="name">Supplier Services</field>
+        <field name="res_model">travel.service</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">['|', ('booking_id', '!=', False), ('departure_id', '!=', False), ('supplier_id', '!=', False)]</field>
+        <field name="context">{'search_default_planned': 1, 'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Every service of every trip, by supplier</p>
+            <p>Services are added on bookings and departures. Here you see what suppliers still have to confirm.</p>
+        </field>
+    </record>
+</odoo>

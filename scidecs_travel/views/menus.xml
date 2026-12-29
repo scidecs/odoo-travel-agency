@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_travel_root" name="Travel Agency" sequence="75" groups="group_travel_consultant,group_travel_documents"
+              web_icon="scidecs_travel,static/description/icon.png"/>
+    <menuitem id="menu_travel_enquiry" name="Enquiries" parent="menu_scidecs_travel_root" action="action_travel_enquiry" sequence="10" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_quote" name="Quotations" parent="menu_scidecs_travel_root" action="action_travel_quote" sequence="20" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_booking" name="Bookings" parent="menu_scidecs_travel_root" action="action_travel_booking" sequence="30" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_departure" name="Departures" parent="menu_scidecs_travel_root" action="action_travel_departure" sequence="40" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_deadline" name="Dates to Watch" parent="menu_scidecs_travel_root" action="action_travel_deadline" sequence="50" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_papers" name="Travellers" parent="menu_scidecs_travel_root" sequence="60"/>
+    <menuitem id="menu_travel_traveller" name="Travellers" parent="menu_travel_papers" action="action_travel_traveller" sequence="10"/>
+    <menuitem id="menu_travel_visa" name="Visas" parent="menu_travel_papers" action="action_travel_visa" sequence="20" groups="group_travel_documents"/>
+    <menuitem id="menu_travel_reports" name="Reports" parent="menu_scidecs_travel_root" sequence="70" groups="group_travel_consultant"/>
+    <menuitem id="menu_travel_service" name="Supplier Services" parent="menu_travel_reports" action="action_travel_service" sequence="10"/>
+    <menuitem id="menu_travel_profit" name="Profit" parent="menu_travel_reports" action="action_travel_profit" sequence="20" groups="group_travel_manager"/>
+    <menuitem id="menu_travel_config" name="Configuration" parent="menu_scidecs_travel_root" sequence="90" groups="group_travel_manager"/>
+    <menuitem id="menu_travel_package" name="Packages" parent="menu_travel_config" action="action_travel_package" sequence="10"/>
+    <menuitem id="menu_travel_destination" name="Destinations" parent="menu_travel_config" action="action_travel_destination" sequence="20"/>
+    <menuitem id="menu_travel_terms" name="Booking Conditions" parent="menu_travel_config" action="action_travel_terms" sequence="30"/>
+    <menuitem id="menu_travel_service_type" name="Kinds of Service" parent="menu_travel_config" action="action_travel_service_type" sequence="40"/>
+    <menuitem id="menu_travel_visa_type" name="Kinds of Visa" parent="menu_travel_config" action="action_travel_visa_type" sequence="50"/>
+</odoo>

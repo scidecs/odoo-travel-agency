@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_package_list" model="ir.ui.view">
+        <field name="name">travel.package.list</field>
+        <field name="model">travel.package</field>
+        <field name="arch" type="xml">
+            <list string="Packages">
+                <field name="name"/>
+                <field name="destination_id"/>
+                <field name="days"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="per_person"/>
+                <field name="cost" optional="hide"/>
+                <field name="profit" optional="show"/>
+                <field name="departure_count" string="Departures"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_travel_package_form" model="ir.ui.view">
+        <field name="name">travel.package.form</field>
+        <field name="model">travel.package</field>
+        <field name="arch" type="xml">
+            <form string="Package">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_departures" type="object" class="oe_stat_button" icon="fa-users"><field name="departure_count" widget="statinfo" string="Departures"/></button>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1" groups="!base.group_multi_currency"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Bali Classic"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="destination_id"/>
+                            <field name="days"/>
+                            <field name="terms_id" options="{'no_create': True}"/>
+                            <field name="currency_id" groups="base.group_multi_currency" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="adults"/>
+                            <field name="children"/>
+                            <field name="amount_total"/>
+                            <field name="per_person"/>
+                            <field name="profit"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Services" name="services">
+                            <field name="service_ids" context="{'default_package_id': id, 'default_option_id': False, 'default_departure_id': False, 'default_booking_id': False, 'form_view_ref': 'scidecs_travel.view_travel_service_form', 'kanban_view_ref': 'scidecs_travel.view_travel_service_kanban'}">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="cost_currency_id" column_invisible="1"/>
+                                    <field name="day"/>
+                                    <field name="name"/>
+                                    <field name="supplier_id"/>
+                                    <field name="quantity"/>
+                                    <field name="cost_unit" widget="monetary" options="{'currency_field': 'cost_currency_id'}"/>
+                                    <field name="markup"/>
+                                    <field name="price_unit" widget="monetary"/>
+                                    <field name="amount_total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Itinerary" name="itinerary">
+                            <field name="day_ids" context="{'form_view_ref': 'scidecs_travel.view_travel_day_form'}">
+                                <list>
+                                    <field name="number"/>
+                                    <field name="name"/>
+                                    <field name="overnight"/>
+                                    <field name="breakfast"/>
+                                    <field name="lunch"/>
+                                    <field name="dinner"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Text for the Customer" name="text">
+                            <group>
+                                <field name="includes" placeholder="One thing on each line"/>
+                                <field name="excludes" placeholder="One thing on each line"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_package_search" model="ir.ui.view">
+        <field name="name">travel.package.search</field>
+        <field name="model">travel.package</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="destination_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_destination" string="Destination" context="{'group_by': 'destination_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_package" model="ir.actions.act_window">
+        <field name="name">Packages</field>
+        <field name="res_model">travel.package</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Keep the trips you sell often</p>
+            <p>Days and services of a package are copied into a quotation with one click, or sold seat by seat on a group departure.</p>
+        </field>
+    </record>
+
+    <record id="view_travel_departure_kanban" model="ir.ui.view">
+        <field name="name">travel.departure.kanban</field>
+        <field name="model">travel.departure</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="seats"/>
+                <field name="min_people"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="package_id" class="fw-bold fs-5"/>
+                        <div><field name="date_from"/> to <field name="date_to"/></div>
+                        <div class="mt-2"><field name="people"/> booked, <field name="held"/> on hold, <strong><field name="seats_left"/> of <field name="seats"/> left</strong></div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="badge text-bg-warning" invisible="not min_people or people &gt;= min_people">Needs <field name="min_people"/> people</span>
+                            <field name="state" widget="badge" class="ms-auto" decoration-success="state == 'open'"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_travel_departure_list" model="ir.ui.view">
+        <field name="name">travel.departure.list</field>
+        <field name="model">travel.departure</field>
+        <field name="arch" type="xml">
+            <list string="Group Departures" decoration-muted="state in ('done', 'cancelled')">
+                <field name="package_id"/>
+                <field name="date_from"/>
+                <field name="date_to" optional="hide"/>
+                <field name="seats" sum="Seats"/>
+                <field name="people" sum="Booked"/>
+                <field name="held"/>
+                <field name="seats_left"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="price_adult"/>
+                <field name="profit" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'open'" decoration-warning="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_travel_departure_form" model="ir.ui.view">
+        <field name="name">travel.departure.form</field>
+        <field name="model">travel.departure</field>
+        <field name="arch" type="xml">
+            <form string="Group Departure">
+                <header>
+                    <button name="action_book" type="object" string="New Booking" class="btn-primary" invisible="state != 'open' or seats_left &lt;= 0 or not id"/>
+                    <button name="action_bills" type="object" string="Supplier Bills" invisible="state == 'open' and not people or not service_ids"/>
+                    <button name="action_close" type="object" string="Close for Sale" invisible="state != 'open' or not id" groups="scidecs_travel.group_travel_manager"/>
+                    <button name="action_open" type="object" string="Open for Sale" invisible="state not in ('closed', 'done')" groups="scidecs_travel.group_travel_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel Departure" invisible="state not in ('open', 'closed') or not id" groups="scidecs_travel.group_travel_manager"
+                            confirm="Cancel this departure and all its bookings? The customers will be charged nothing, and what they paid has to be refunded."/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bills" type="object" class="oe_stat_button" icon="fa-truck"><span class="o_stat_text">Supplier Bills</span></button>
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="package_id" placeholder="Package" readonly="booking_ids"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="guide_id"/>
+                            <field name="terms_id" options="{'no_create': True}"/>
+                            <field name="type_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="seats"/>
+                            <field name="min_people"/>
+                            <field name="people"/>
+                            <field name="held"/>
+                            <field name="seats_left" class="fw-bold"/>
+                        </group>
+                        <group string="Prices for one">
+                            <field name="price_adult" string="Adult"/>
+                            <field name="price_child" string="Child"/>
+                            <field name="price_infant" string="Infant"/>
+                            <field name="price_single"/>
+                        </group>
+                        <group string="Result without tax">
+                            <field name="sales"/>
+                            <field name="cost"/>
+                            <field name="own_cost"/>
+                            <field name="profit" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bookings" name="bookings">
+                            <field name="booking_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="people"/>
+                                    <field name="infants" optional="hide"/>
+                                    <field name="hold_until" optional="show" string="Hold until"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="amount_total"/>
+                                    <field name="balance"/>
+                                    <field name="profit" optional="show" invisible="state == 'draft'"/>
+                                    <field name="state" widget="badge" decoration-warning="state == 'draft'" decoration-info="state == 'confirmed'" decoration-success="state == 'done'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Group Costs" name="costs">
+                            <p class="text-muted">Coach, guide, hotels and other costs of the whole group. They are shared over the travellers, so that every booking shows its own profit.</p>
+                            <field name="service_ids" context="{'default_departure_id': id, 'default_option_id': False, 'default_package_id': False, 'default_booking_id': False, 'form_view_ref': 'scidecs_travel.view_travel_service_form', 'kanban_view_ref': 'scidecs_travel.view_travel_service_kanban'}">
+                                <list decoration-muted="state == 'cancelled'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="supplier_id"/>
+                                    <field name="basis"/>
+                                    <field name="quantity"/>
+                                    <field name="balance_by" string="Pay by" optional="show"/>
+                                    <field name="free_until" optional="show"/>
+                                    <field name="cost"/>
+                                    <field name="state" widget="badge" width="110px" decoration-warning="state == 'planned'" decoration-success="state == 'confirmed'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_departure_calendar" model="ir.ui.view">
+        <field name="name">travel.departure.calendar</field>
+        <field name="model">travel.departure</field>
+        <field name="arch" type="xml">
+            <calendar string="Departures" date_start="date_from" date_stop="date_to" color="package_id" mode="month" quick_create="0">
+                <field name="package_id"/>
+                <field name="seats_left"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_travel_departure_search" model="ir.ui.view">
+        <field name="name">travel.departure.search</field>
+        <field name="model">travel.departure</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="package_id"/>
+                <field name="destination_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('open', 'closed'))]"/>
+                <filter name="date" string="Departure" date="date_from"/>
+                <filter name="group_package" string="Package" context="{'group_by': 'package_id'}"/>
+                <filter name="group_month" string="Month" context="{'group_by': 'date_from:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_departure" model="ir.actions.act_window">
+        <field name="name">Group Departures</field>
+        <field name="res_model">travel.departure</field>
+        <field name="view_mode">kanban,list,calendar,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sell a package seat by seat</p>
+            <p>A manager makes the package first, then a departure with a date, seats and prices. The seats left are counted for you.</p>
+        </field>
+    </record>
+</odoo>

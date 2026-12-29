@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_days">
+        <table t-if="days" class="table table-sm" style="width: 100%;">
+            <tbody>
+                <tr t-foreach="days.sorted(lambda d: (d.number, d.id))" t-as="day" style="page-break-inside: avoid;">
+                    <td style="width: 18%;"><strong>Day <span t-out="day.number"/></strong><t t-if="day.date"><br/><span t-field="day.date"/></t></td>
+                    <td><strong t-out="day.name"/><t t-if="day.text"><br/><span style="white-space: pre-line;" t-out="day.text"/></t>
+                        <t t-if="with_services">
+                            <div t-foreach="services.filtered(lambda s: s.date and s.date == day.date)" t-as="service">
+                                <t t-if="service._clock('time_from')"><span t-out="service._clock('time_from')"/><t t-if="service._clock('time_to')"> - <span t-out="service._clock('time_to')"/></t>&#160;</t><span t-out="service.name"/><t t-if="service._route()">, <span t-out="service._route()"/></t><t t-if="service.details">, <span t-out="service.details"/></t><t t-if="service.supplier_ref">, confirmation <span t-out="service.supplier_ref"/></t>
+                            </div>
+                        </t>
+                        <t t-if="day.overnight or day._meals()"><br/><span style="color: #555555;"><t t-if="day.overnight">Overnight in <span t-out="day.overnight"/></t><t t-if="day.overnight and day._meals()">. </t><t t-if="day._meals()" t-out="day._meals()"/></span></t></td>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_included">
+        <table t-if="trip.includes or trip.excludes" class="table table-sm table-borderless" style="width: 100%; page-break-inside: avoid;"><tr>
+            <td style="width: 50%;"><t t-if="trip.includes"><strong>Included</strong><br/><span style="white-space: pre-line;" t-out="trip.includes"/></t></td>
+            <td><t t-if="trip.excludes"><strong>Not included</strong><br/><span style="white-space: pre-line;" t-out="trip.excludes"/></t></td>
+        </tr></table>
+    </template>
+
+    <template id="report_terms">
+        <div t-if="terms" style="page-break-inside: avoid; margin-top: 16px;">
+            <t t-if="terms.rule_ids"><strong>If you cancel</strong><br/><t t-foreach="terms._rule_text()" t-as="line"><span t-out="line"/><br/></t></t>
+            <t t-if="kept"><strong>Never refunded</strong><br/><span t-out="', '.join(kept)"/><br/></t>
+            <p t-if="terms.text" style="white-space: pre-line; margin-top: 8px;" t-out="terms.text"/>
+        </div>
+    </template>
+
+    <template id="report_quote">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="quote"><t t-set="doc" t-value="quote.with_context(lang=quote.partner_id.lang)"/><t t-call="web.external_layout" t-lang="quote.partner_id.lang">
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;"><span t-out="doc.title or doc.destination_id.name or 'Your trip'"/></h2>
+                <table class="table table-sm table-borderless" style="width: 100%;"><tr>
+                    <td style="width: 50%;">Quotation <strong t-out="doc.name"/><br/>For <span t-out="doc.partner_id.name"/><br/><span t-out="doc._who()"/></td>
+                    <td><t t-if="doc.date_from"><span t-field="doc.date_from"/><t t-if="doc.date_to"> to <span t-field="doc.date_to"/></t><br/></t>
+                        <t t-if="doc.valid_until">Prices valid until <span t-field="doc.valid_until"/><br/></t><t t-if="doc.user_id">Your consultant: <span t-out="doc.user_id.name"/></t></td>
+                </tr></table>
+                <p t-if="doc.note" style="white-space: pre-line;" t-out="doc.note"/>
+                <h4 style="font-family: inherit;">Prices</h4>
+                <table class="table table-sm" style="width: 100%;">
+                    <thead><tr><th>Option</th><th class="text-end">Per person</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="doc.option_ids" t-as="option" style="page-break-inside: avoid;">
+                            <td><strong t-out="option.name"/><t t-if="option.note"><br/><span t-out="option.note"/></t>
+                                <t t-foreach="option.service_ids" t-as="service"><br/><span style="color: #555555;"><span t-out="service.name"/><t t-if="service.nights">, <span t-out="service.nights"/> nights</t><t t-if="service.details">, <span t-out="service.details"/></t></span></t></td>
+                            <td class="text-end"><span t-field="option.per_person"/></td>
+                            <td class="text-end"><span t-field="option.amount_total"/><t t-if="option.amount_tax"><br/><span style="color: #555555;">with tax of <span t-field="option.amount_tax"/></span></t></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <t t-if="doc.day_ids"><h4 style="font-family: inherit;">Itinerary</h4><t t-set="days" t-value="doc.day_ids"/><t t-set="with_services" t-value="False"/><t t-call="scidecs_travel.report_days"/></t>
+                <t t-set="trip" t-value="doc"/><t t-call="scidecs_travel.report_included"/>
+                <t t-if="doc.terms_id"><p>Payment: <t t-if="0 &lt; doc.terms_id.deposit_percent &lt; 100"><span t-out="'%g' % doc.terms_id.deposit_percent"/>% when you book, the rest <span t-out="doc.terms_id.balance_days"/> days before departure.</t><t t-elif="doc.terms_id.deposit_percent">in full when you book.</t><t t-else=""><span t-out="doc.terms_id.balance_days"/> days before departure.</t></p></t>
+                <t t-set="terms" t-value="doc.terms_id"/><t t-set="kept" t-value="doc.option_ids.service_ids._never_refunded()"/><t t-call="scidecs_travel.report_terms"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_booking_head">
+        <table class="table table-sm table-borderless" style="width: 100%;"><tr>
+            <td style="width: 50%;">Booking <strong t-out="doc.name"/><br/><span t-out="doc.partner_id.name"/><br/><span t-out="doc._who()"/></td>
+            <td><t t-if="doc.date_from"><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/><br/></t><t t-if="doc.destination_id"><span t-out="doc.destination_id.name"/><br/></t>
+                <t t-if="doc.emergency">Emergency contact: <span t-out="doc.emergency"/></t></td>
+        </tr></table>
+    </template>
+
+    <template id="report_confirmation">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="booking"><t t-set="doc" t-value="booking.with_context(lang=booking.partner_id.lang)"/><t t-call="web.external_layout" t-lang="booking.partner_id.lang">
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;"><t t-if="doc.state == 'cancelled'">Cancelled Booking</t><t t-elif="doc.state == 'draft'">Booking, Not Confirmed</t><t t-else="">Booking Confirmation</t></h2>
+                <p t-if="doc.title"><strong t-out="doc.title"/></p>
+                <t t-call="scidecs_travel.report_booking_head"/>
+                <table class="table table-sm" style="width: 100%;">
+                    <thead><tr><th>Service</th><th>Date</th><th class="text-end">Number</th><th class="text-end">Price with tax</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="doc.service_ids.filtered(lambda s: s.amount_total or s.state != 'cancelled')" t-as="service">
+                            <td><t t-if="service.state == 'cancelled'">Cancellation charge: </t><span t-out="service.name"/><t t-if="service.details">, <span t-out="service.details"/></t></td>
+                            <td><span t-if="service.date" t-field="service.date"/><t t-if="service.nights">, <span t-out="service.nights"/> nights</t></td>
+                            <td class="text-end"><t t-if="service.state != 'cancelled'"><span t-out="'%g' % service.quantity"/></t></td>
+                            <td class="text-end"><span t-field="service.amount_total"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <table class="table table-sm table-borderless" style="width: 45%; margin-left: 55%;">
+                    <tr t-if="doc.amount_tax"><td>Tax included</td><td class="text-end"><span t-field="doc.amount_tax"/></td></tr>
+                    <tr style="border-top: 1px solid #333333;"><td><strong>Total</strong></td><td class="text-end"><strong><span t-field="doc.amount_total"/></strong></td></tr>
+                    <tr><td>Paid</td><td class="text-end"><span t-field="doc.amount_paid"/></td></tr>
+                    <tr><td><t t-if="doc.balance &lt; 0">You get back</t><t t-else="">Still to pay</t></td><td class="text-end"><span t-out="abs(doc.balance)" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td></tr>
+                </table>
+                <t t-if="doc.instalment_ids.filtered(lambda i: i.left &gt; 0)">
+                    <h4 style="font-family: inherit;">Please pay</h4>
+                    <table class="table table-sm" style="width: 60%;"><tbody>
+                        <tr t-foreach="doc.instalment_ids.filtered(lambda i: i.left &gt; 0)" t-as="line"><td t-out="line.name"/><td>by <span t-field="line.date"/></td><td class="text-end"><span t-field="line.left"/></td></tr>
+                    </tbody></table>
+                </t>
+                <t t-if="doc.passenger_ids"><h4 style="font-family: inherit;">Travellers</h4>
+                    <p><t t-foreach="doc.passenger_ids.filtered(lambda p: p.state == 'active')" t-as="person"><span t-out="person.name"/> (<span t-field="person.kind"/>)<br/></t></p></t>
+                <t t-set="trip" t-value="doc"/><t t-call="scidecs_travel.report_included"/>
+                <t t-set="terms" t-value="doc.terms_id"/><t t-set="kept" t-value="doc.service_ids._never_refunded()"/><t t-if="doc.state != 'cancelled'" t-call="scidecs_travel.report_terms"/>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_itinerary">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="booking"><t t-set="doc" t-value="booking.with_context(lang=booking.partner_id.lang)"/><t t-call="web.external_layout" t-lang="booking.partner_id.lang">
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;"><span t-out="doc.title or 'Your Itinerary'"/></h2>
+                <t t-call="scidecs_travel.report_booking_head"/>
+                <t t-set="services" t-value="doc._all_services()"/>
+                <t t-set="days" t-value="doc.day_ids"/><t t-set="with_services" t-value="True"/><t t-call="scidecs_travel.report_days"/>
+                <t t-set="other" t-value="services.filtered(lambda s: s.date not in doc.day_ids.mapped('date'))"/>
+                <table t-if="other" class="table table-sm" style="width: 100%;"><tbody>
+                    <tr t-foreach="other" t-as="service"><td style="width: 18%;"><span t-if="service.date" t-field="service.date"/><t t-if="service._clock('time_from')"><br/><span t-out="service._clock('time_from')"/></t></td>
+                        <td><strong t-out="service.name"/><t t-if="service._route()">, <span t-out="service._route()"/></t><t t-if="service.details"><br/><span t-out="service.details"/></t><t t-if="service.supplier_ref"><br/>Confirmation <span t-out="service.supplier_ref"/></t></td></tr>
+                </tbody></table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <template id="report_voucher">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc">
+            <t t-if="not doc._vouchers()"><t t-call="web.external_layout"><div class="page"><h2 style="font-family: inherit;">No Vouchers Yet</h2><p>Vouchers of <span t-out="doc.name"/> are printed for hotels, transfers and activities that the supplier has confirmed.</p></div></t></t>
+            <t t-foreach="doc._vouchers()" t-as="service"><t t-call="web.external_layout">
+                <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                    <h2 style="font-family: inherit;">Voucher</h2>
+                    <table class="table table-sm" style="width: 100%;"><tbody>
+                        <tr><td style="width: 28%;">Service</td><td><strong t-out="service.name"/><t t-if="service.details"><br/><span t-out="service.details"/></t></td></tr>
+                        <tr t-if="service.supplier_id"><td>Provided by</td><td><strong t-out="service.supplier_id.name"/><br/><span t-field="service.supplier_id" t-options="{'widget': 'contact', 'fields': ['address', 'phone'], 'no_marker': True}"/></td></tr>
+                        <tr><td>Confirmation number</td><td><strong t-out="service.supplier_ref or '-'"/></td></tr>
+                        <tr t-if="service.date"><td><t t-if="service.nights">Arrival</t><t t-else="">Date</t></td><td><span t-field="service.date"/> <span t-out="service._clock('time_from')"/></td></tr>
+                        <tr t-if="service.nights"><td>Departure</td><td><span t-field="service.date_end"/> (<span t-out="service.nights"/> nights)</td></tr>
+                        <tr t-if="service._route()"><td>Route</td><td t-out="service._route()"/></tr>
+                        <tr t-if="service.booking_id"><td>Number</td><td t-out="'%g' % service.quantity"/></tr>
+                        <tr><td>Guests</td><td><span t-out="doc._who()"/><t t-foreach="doc.passenger_ids.filtered(lambda p: p.state == 'active')" t-as="person"><br/><span t-out="person.name"/></t></td></tr>
+                        <tr><td>Our booking</td><td t-out="doc.name"/></tr>
+                        <tr t-if="doc.emergency"><td>Emergency contact</td><td t-out="doc.emergency"/></tr>
+                    </tbody></table>
+                    <p>Please provide this service to the guests named above. It is settled with our office. Extras are paid by the guests.</p>
+                </div>
+            </t></t>
+        </t></t>
+    </template>
+
+    <template id="report_passengers">
+        <t t-call="web.html_container"><t t-foreach="docs" t-as="doc"><t t-call="web.external_layout">
+            <t t-set="papers" t-value="env.user.has_group('scidecs_travel.group_travel_documents')"/>
+            <div class="page" style="font-family: Arial, Helvetica, 'Liberation Sans', sans-serif;">
+                <h2 style="font-family: inherit;">Passenger List</h2>
+                <p><strong t-out="doc.name"/><br/><span t-field="doc.date_from"/> to <span t-field="doc.date_to"/><t t-if="doc.guide_id"><br/>Tour leader: <span t-out="doc.guide_id.name"/></t><br/><span t-out="doc.people"/> travellers, <span t-out="doc.infants"/> infants</p>
+                <table class="table table-sm" style="width: 100%;">
+                    <thead><tr><th>Name</th><th>Kind</th><th>Room</th><th>Booking</th><th>Food and seat</th><t t-if="papers"><th>Born</th><th>Passport</th><th>Valid until</th></t></tr></thead>
+                    <tbody>
+                        <tr t-foreach="doc._passengers()" t-as="person">
+                            <td t-out="person.name"/><td><span t-field="person.kind"/></td><td t-out="person.room or ''"/><td t-out="person.booking_id.name"/><td t-out="person.traveller_id.wishes or ''"/>
+                            <t t-if="papers"><t t-set="passport" t-value="person.traveller_id.passport_ids[:1]"/>
+                                <td><span t-if="person.traveller_id.birth_date" t-field="person.traveller_id.birth_date"/></td><td t-out="passport.number or ''"/><td><span t-if="passport" t-field="passport.valid_until"/></td></t>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t></t></t>
+    </template>
+
+    <record id="action_report_quote" model="ir.actions.report">
+        <field name="name">Quotation</field>
+        <field name="model">travel.quote</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_travel.report_quote</field>
+        <field name="print_report_name">'Quotation %s' % object.name</field>
+        <field name="binding_model_id" ref="model_travel_quote"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_confirmation" model="ir.actions.report">
+        <field name="name">Confirmation</field>
+        <field name="model">travel.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_travel.report_confirmation</field>
+        <field name="print_report_name">'Confirmation %s' % object.name</field>
+        <field name="binding_model_id" ref="model_travel_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_itinerary" model="ir.actions.report">
+        <field name="name">Itinerary</field>
+        <field name="model">travel.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_travel.report_itinerary</field>
+        <field name="print_report_name">'Itinerary %s' % object.name</field>
+        <field name="binding_model_id" ref="model_travel_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_voucher" model="ir.actions.report">
+        <field name="name">Vouchers</field>
+        <field name="model">travel.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_travel.report_voucher</field>
+        <field name="print_report_name">'Vouchers %s' % object.name</field>
+        <field name="binding_model_id" ref="model_travel_booking"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_passengers" model="ir.actions.report">
+        <field name="name">Passenger List</field>
+        <field name="model">travel.departure</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_travel.report_passengers</field>
+        <field name="binding_model_id" ref="model_travel_departure"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
