@@ -13,6 +13,9 @@ shutil.rmtree(mod, ignore_errors=True)
 shutil.copytree(src, mod, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
 man = mod / "__manifest__.py"
 text = re.sub(r'"version": "\d+\.0\.', '"version": "%s.0.' % series, man.read_text())
+if series == "20":  # the widget for "Today" and "In 3 days" has another name there
+    for f in mod.rglob("views/*.xml"):
+        f.write_text(f.read_text().replace('widget="remaining_days"', 'widget="relative_date"'))
 if series == "20":  # Odoo 20 replaced ir.model.access and ir.rule with ir.access
     old = '"security/ir.model.access.csv",\n        "security/ir_rule_data.xml",'
     assert old in text, "security entries not found in the manifest"
