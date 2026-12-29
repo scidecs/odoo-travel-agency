@@ -2,6 +2,7 @@
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools.convert import convert_file
 
+from ..models.compat import ODOO_MAJOR
 from .common import TravelCommon
 
 
@@ -22,7 +23,10 @@ class TestScreens(TravelCommon):
                 views = [(False, mode) for mode in action.view_mode.split(",")] + [(False, "search")]
                 with self.subTest(user=user.login, menu=menu.name):
                     got = env[action.res_model].get_views(views)
-                    names = [name for name in got["models"][action.res_model]["fields"] if name in env[action.res_model]._fields]
+                    fields = got["models"][action.res_model]
+                    fields = fields["fields"] if ODOO_MAJOR >= 18 else fields  # 17 gives them without a heading
+                    names = [name for name in fields if name in env[action.res_model]._fields]
+                    self.assertTrue(names)
                     env[action.res_model].search([], limit=5).read(names)
                     seen += 1
             self.assertGreaterEqual(seen, least, user.login)
