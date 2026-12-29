@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_service_type_list" model="ir.ui.view">
+        <field name="name">travel.service.type.list</field>
+        <field name="model">travel.service.type</field>
+        <field name="arch" type="xml">
+            <tree string="Kinds of Service">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="markup"/>
+                <field name="sale_tax_ids" widget="many2many_tags"/>
+                <field name="purchase_tax_ids" widget="many2many_tags"/>
+                <field name="nonrefundable"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_service_type_form" model="ir.ui.view">
+        <field name="name">travel.service.type.form</field>
+        <field name="model">travel.service.type</field>
+        <field name="arch" type="xml">
+            <form string="Kind of Service">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind"/>
+                            <field name="markup"/>
+                            <field name="nonrefundable"/>
+                        </group>
+                        <group>
+                            <field name="sale_tax_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="purchase_tax_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="product_id"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">No tax is set when you install the app. Ask your accountant which taxes apply to your services and to package tours.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_travel_service_type" model="ir.actions.act_window">
+        <field name="name">Kinds of Service</field>
+        <field name="res_model">travel.service.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_travel_destination_list" model="ir.ui.view">
+        <field name="name">travel.destination.list</field>
+        <field name="model">travel.destination</field>
+        <field name="arch" type="xml">
+            <tree string="Destinations">
+                <field name="name"/>
+                <field name="country_id"/>
+                <field name="passport_needed"/>
+                <field name="passport_months"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_destination_form" model="ir.ui.view">
+        <field name="name">travel.destination.form</field>
+        <field name="model">travel.destination</field>
+        <field name="arch" type="xml">
+            <form string="Destination">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Bali"/></h1></div>
+                    <group>
+                        <group><field name="country_id"/></group>
+                        <group><field name="passport_needed"/><field name="passport_months" invisible="not passport_needed"/></group>
+                    </group>
+                    <field name="note" placeholder="Entry rules, visa and tips for your team"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_travel_destination" model="ir.actions.act_window">
+        <field name="name">Destinations</field>
+        <field name="res_model">travel.destination</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the places you sell</p>
+            <p>Set how many months a passport must be valid after the return. The app checks every traveller against it.</p>
+        </field>
+    </record>
+
+    <record id="view_travel_terms_list" model="ir.ui.view">
+        <field name="name">travel.terms.list</field>
+        <field name="model">travel.terms</field>
+        <field name="arch" type="xml">
+            <tree string="Booking Conditions">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="deposit_percent"/>
+                <field name="balance_days" string="Rest Due, Days before Departure"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_terms_form" model="ir.ui.view">
+        <field name="name">travel.terms.form</field>
+        <field name="model">travel.terms</field>
+        <field name="arch" type="xml">
+            <form string="Booking Conditions">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Payment">
+                            <field name="deposit_percent"/>
+                            <field name="balance_days" string="Rest Due, Days before Departure"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                        <group string="What the customer pays when cancelling">
+                            <field name="rule_ids" nolabel="1" colspan="2">
+                                <tree editable="bottom">
+                                    <field name="days"/>
+                                    <field name="percent"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </group>
+                    <field name="text" placeholder="Your terms, printed on quotations and confirmations"/>
+                    <p class="text-muted">The percentages that come with the app are examples. Replace them with your own terms, and check the consumer law of your country.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_travel_terms" model="ir.actions.act_window">
+        <field name="name">Booking Conditions</field>
+        <field name="res_model">travel.terms</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_travel_visa_type_list" model="ir.ui.view">
+        <field name="name">travel.visa.type.list</field>
+        <field name="model">travel.visa.type</field>
+        <field name="arch" type="xml">
+            <tree string="Kinds of Visa"><field name="name"/><field name="country_id"/><field name="process_days"/></tree>
+        </field>
+    </record>
+    <record id="view_travel_visa_type_form" model="ir.ui.view">
+        <field name="name">travel.visa.type.form</field>
+        <field name="model">travel.visa.type</field>
+        <field name="arch" type="xml">
+            <form string="Kind of Visa">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="country_id"/><field name="process_days"/></group>
+                        <group><field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/></group>
+                    </group>
+                    <field name="document_ids">
+                        <tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="needed"/></tree>
+                    </field>
+                    <field name="note" placeholder="Opening hours and fees of the consulate"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_travel_visa_type" model="ir.actions.act_window">
+        <field name="name">Kinds of Visa</field>
+        <field name="res_model">travel.visa.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

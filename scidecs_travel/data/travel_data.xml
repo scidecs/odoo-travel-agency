@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_travel_enquiry" model="ir.sequence">
+        <field name="name">Travel Enquiry</field>
+        <field name="code">travel.enquiry</field>
+        <field name="prefix">E</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_travel_quote" model="ir.sequence">
+        <field name="name">Travel Quotation</field>
+        <field name="code">travel.quote</field>
+        <field name="prefix">Q</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_travel_booking" model="ir.sequence">
+        <field name="name">Travel Booking</field>
+        <field name="code">travel.booking</field>
+        <field name="prefix">TB</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_travel_visa" model="ir.sequence">
+        <field name="name">Visa Application</field>
+        <field name="code">travel.visa</field>
+        <field name="prefix">V</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="type_package" model="travel.service.type">
+        <field name="name">Tour Package</field>
+        <field name="kind">package</field>
+        <field name="sequence">10</field>
+        <field name="markup">0</field>
+        <field name="nonrefundable" eval="False"/>
+    </record>
+    <record id="type_flight" model="travel.service.type">
+        <field name="name">Flight</field>
+        <field name="kind">flight</field>
+        <field name="sequence">20</field>
+        <field name="markup">5</field>
+        <field name="nonrefundable" eval="True"/>
+    </record>
+    <record id="type_hotel" model="travel.service.type">
+        <field name="name">Hotel</field>
+        <field name="kind">hotel</field>
+        <field name="sequence">30</field>
+        <field name="markup">15</field>
+        <field name="nonrefundable" eval="False"/>
+    </record>
+    <record id="type_transfer" model="travel.service.type">
+        <field name="name">Transfer</field>
+        <field name="kind">transfer</field>
+        <field name="sequence">40</field>
+        <field name="markup">15</field>
+        <field name="nonrefundable" eval="False"/>
+    </record>
+    <record id="type_activity" model="travel.service.type">
+        <field name="name">Activity or Guide</field>
+        <field name="kind">activity</field>
+        <field name="sequence">50</field>
+        <field name="markup">15</field>
+        <field name="nonrefundable" eval="False"/>
+    </record>
+    <record id="type_visa" model="travel.service.type">
+        <field name="name">Visa Service</field>
+        <field name="kind">visa</field>
+        <field name="sequence">60</field>
+        <field name="markup">0</field>
+        <field name="nonrefundable" eval="True"/>
+    </record>
+    <record id="type_insurance" model="travel.service.type">
+        <field name="name">Travel Insurance</field>
+        <field name="kind">insurance</field>
+        <field name="sequence">70</field>
+        <field name="markup">0</field>
+        <field name="nonrefundable" eval="True"/>
+    </record>
+    <record id="type_other" model="travel.service.type">
+        <field name="name">Other Service</field>
+        <field name="kind">other</field>
+        <field name="sequence">80</field>
+        <field name="markup">10</field>
+        <field name="nonrefundable" eval="False"/>
+    </record>
+    <record id="terms_standard" model="travel.terms">
+        <field name="name">Standard</field>
+        <field name="sequence">10</field>
+        <field name="deposit_percent">30</field>
+        <field name="balance_days">30</field>
+        <field name="rule_ids" eval="[(0, 0, {'days': 45, 'percent': 10}), (0, 0, {'days': 30, 'percent': 30}), (0, 0, {'days': 15, 'percent': 50}), (0, 0, {'days': 7, 'percent': 75}), (0, 0, {'days': 0, 'percent': 100})]"/>
+    </record>
+    <record id="terms_group" model="travel.terms">
+        <field name="name">Group Tour</field>
+        <field name="sequence">20</field>
+        <field name="deposit_percent">25</field>
+        <field name="balance_days">45</field>
+        <field name="rule_ids" eval="[(0, 0, {'days': 60, 'percent': 25}), (0, 0, {'days': 30, 'percent': 50}), (0, 0, {'days': 15, 'percent': 75}), (0, 0, {'days': 0, 'percent': 100})]"/>
+    </record>
+    <record id="terms_full" model="travel.terms">
+        <field name="name">Paid at Once</field>
+        <field name="sequence">30</field>
+        <field name="deposit_percent">100</field>
+        <field name="balance_days">0</field>
+        <field name="rule_ids" eval="[(0, 0, {'days': 0, 'percent': 100})]"/>
+    </record>
+    <record id="visa_type_tourist" model="travel.visa.type">
+        <field name="name">Tourist Visa</field>
+        <field name="process_days">15</field>
+        <field name="document_ids" eval="[(0, 0, {'sequence': i, 'name': n, 'needed': k}) for i, (n, k) in enumerate((('Passport', True), ('Photos', True), ('Signed application form', True), ('Bank statement', True), ('Flight and hotel plan', True), ('Travel insurance', False), ('Letter from the employer', False)))]"/>
+    </record>
+    <record id="cron_travel_daily" model="ir.cron">
+        <field name="name">Travel Agency: close trips and remind of dates</field>
+        <field name="model_id" ref="model_travel_booking"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_daily()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field><field name="numbercall">-1</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_deadline_list" model="ir.ui.view">
+        <field name="name">travel.deadline.list</field>
+        <field name="model">travel.deadline</field>
+        <field name="arch" type="xml">
+            <tree string="Dates to Watch" create="0" edit="0" delete="0" decoration-danger="late" action="action_open" type="object">
+                <field name="late" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="date" string="In" widget="remaining_days"/>
+                <field name="kind"/>
+                <field name="side" widget="badge" decoration-info="side == 'customer'" decoration-warning="side == 'supplier'"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="amount" invisible="not amount"/>
+                <field name="booking_id" optional="show"/>
+                <field name="departure_id" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <button name="action_open" type="object" string="Open" class="btn-link"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_deadline_kanban" model="ir.ui.view">
+        <field name="name">travel.deadline.kanban</field>
+        <field name="model">travel.deadline</field>
+        <field name="arch" type="xml">
+            <kanban create="0" action="action_open" type="object">
+                <field name="late"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                        <div class="d-flex justify-content-between"><field name="kind" class="fw-bold"/><field name="date" decoration-danger="late"/></div>
+                        <field name="name"/>
+                        <div class="d-flex justify-content-between"><field name="partner_id" class="text-muted"/><field name="amount" widget="monetary" invisible="not amount"/></div>
+                    </div></t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_travel_deadline_calendar" model="ir.ui.view">
+        <field name="name">travel.deadline.calendar</field>
+        <field name="model">travel.deadline</field>
+        <field name="arch" type="xml">
+            <calendar string="Dates to Watch" date_start="date" mode="month" color="side" create="0" delete="0" quick_create="0">
+                <field name="kind"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_travel_deadline_search" model="ir.ui.view">
+        <field name="name">travel.deadline.search</field>
+        <field name="model">travel.deadline</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="booking_id"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="late" string="Late" domain="[('date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="soon" string="Next 14 Days and Late" domain="[('date', '&lt;=', (context_today() + relativedelta(days=14)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="customer" string="Customers" domain="[('side', '=', 'customer')]"/>
+                <filter name="supplier" string="Suppliers" domain="[('side', '=', 'supplier')]"/>
+                <filter name="papers" string="Papers" domain="[('side', '=', 'papers')]"/>
+                <filter name="group_kind" string="What" context="{'group_by': 'kind'}"/>
+                <filter name="group_partner" string="Customer or Supplier" context="{'group_by': 'partner_id'}"/>
+                <filter name="group_booking" string="Booking" context="{'group_by': 'booking_id'}"/>
+                <filter name="group_week" string="Week" context="{'group_by': 'date:week'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_deadline" model="ir.actions.act_window">
+        <field name="name">Dates to Watch</field>
+        <field name="res_model">travel.deadline</field>
+        <field name="view_mode">tree,kanban,calendar</field>
+        <field name="context">{'search_default_soon': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is due in the next 14 days</p>
+            <p>Payments of customers, dates of suppliers, seats on hold, visas and passports come here by themselves from your bookings.</p>
+        </field>
+    </record>
+</odoo>

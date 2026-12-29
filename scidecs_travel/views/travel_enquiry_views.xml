@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_enquiry_kanban" model="ir.ui.view">
+        <field name="name">travel.enquiry.kanban</field>
+        <field name="model">travel.enquiry</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="0" group_create="0" group_edit="0" group_delete="0">
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                        <div class="d-flex justify-content-between"><field name="contact_name" class="fw-bold"/><field name="name" class="text-muted"/></div>
+                        <field name="destination_id"/>
+                        <div class="text-muted" invisible="not date_from"><field name="date_from"/>, travellers: <field name="people"/></div>
+                        <div invisible="not next_step_on"><field name="next_step_on" widget="remaining_days"/> <field name="next_step"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <field name="budget" widget="monetary" invisible="not budget"/>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </div>
+                    </div></t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_travel_enquiry_list" model="ir.ui.view">
+        <field name="name">travel.enquiry.list</field>
+        <field name="model">travel.enquiry</field>
+        <field name="arch" type="xml">
+            <tree string="Enquiries">
+                <field name="name"/>
+                <field name="contact_name"/>
+                <field name="phone"/>
+                <field name="destination_id"/>
+                <field name="date_from"/>
+                <field name="people"/>
+                <field name="next_step" optional="show"/>
+                <field name="next_step_on" widget="remaining_days"/>
+                <field name="source" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="lost_reason" optional="hide"/>
+                <field name="state" widget="badge" decoration-info="state == 'new'" decoration-warning="state == 'quoted'" decoration-success="state == 'won'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_enquiry_form" model="ir.ui.view">
+        <field name="name">travel.enquiry.form</field>
+        <field name="model">travel.enquiry</field>
+        <field name="arch" type="xml">
+            <form string="Enquiry">
+                <header>
+                    <button name="action_quote" type="object" string="New Quotation" class="btn-primary" invisible="state != 'new'"/>
+                    <button name="action_quote" type="object" string="Another Quotation" invisible="state not in ('quoted', 'won')"/>
+                    <button name="action_book" type="object" string="Book Directly" invisible="state not in ('new', 'quoted')"/>
+                    <button name="action_lost" type="object" string="Lost" invisible="state not in ('new', 'quoted')"/>
+                    <button name="action_reopen" type="object" string="Open Again" invisible="state != 'lost'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,quoted,won"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_quotes" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not quote_count"><field name="quote_count" widget="statinfo" string="Quotations"/></button>
+                        <button name="action_open_bookings" type="object" class="oe_stat_button" icon="fa-suitcase" invisible="not booking_count"><field name="booking_count" widget="statinfo" string="Bookings"/></button>
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title"><span class="text-muted"><field name="name"/></span><h1><field name="contact_name" placeholder="Name of the customer"/></h1></div>
+                    <group>
+                        <group string="Customer">
+                            <field name="partner_id" placeholder="Made from the name when you quote"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="source"/>
+                        </group>
+                        <group string="Trip">
+                            <field name="destination_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="adults"/>
+                            <field name="children"/>
+                            <field name="infants"/>
+                            <field name="budget"/>
+                            <field name="currency_id" groups="base.group_multi_currency" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group string="Next step">
+                            <field name="next_step" placeholder="Call about the hotels"/>
+                            <field name="next_step_on"/>
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="lost_reason" invisible="state == 'won'"/>
+                        </group>
+                        <group string="What they want">
+                            <field name="request" nolabel="1" colspan="2" placeholder="Quiet beach hotel, one day trip, no early flights"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_enquiry_search" model="ir.ui.view">
+        <field name="name">travel.enquiry.search</field>
+        <field name="model">travel.enquiry</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="contact_name" string="Customer" filter_domain="['|', '|', '|', ('contact_name', 'ilike', self), ('partner_id', 'ilike', self), ('phone', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="destination_id"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('new', 'quoted'))]"/>
+                <filter name="lost" string="Lost" domain="[('state', '=', 'lost')]"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                <filter name="group_reason" string="Lost Because" context="{'group_by': 'lost_reason'}"/>
+                <filter name="group_user" string="Consultant" context="{'group_by': 'user_id'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_enquiry" model="ir.actions.act_window">
+        <field name="name">Enquiries</field>
+        <field name="res_model">travel.enquiry</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write down who called and where they want to go</p>
+            <p>A name is enough to start. Then press New Quotation, add hotels, flights and transfers with cost and markup, and send it.</p>
+        </field>
+    </record>
+</odoo>

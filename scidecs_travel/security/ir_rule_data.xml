@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_travel_day_read" model="ir.rule">
+        <field name="name">travel_day_read</field>
+        <field name="model_id" ref="model_travel_day"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_consultant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_travel_day_change" model="ir.rule">
+        <field name="name">travel_day_change</field>
+        <field name="model_id" ref="model_travel_day"/>
+        <field name="domain_force">[('package_id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_consultant'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_travel_day_manager" model="ir.rule">
+        <field name="name">travel_day_manager</field>
+        <field name="model_id" ref="model_travel_day"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_manager'))]"/>
+    </record>
+    <record id="rule_travel_service_read" model="ir.rule">
+        <field name="name">travel_service_read</field>
+        <field name="model_id" ref="model_travel_service"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_consultant'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_travel_service_change" model="ir.rule">
+        <field name="name">travel_service_change</field>
+        <field name="model_id" ref="model_travel_service"/>
+        <field name="domain_force">[('package_id', '=', False), ('departure_id', '=', False)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_consultant'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_travel_service_manager" model="ir.rule">
+        <field name="name">travel_service_manager</field>
+        <field name="model_id" ref="model_travel_service"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_travel_manager'))]"/>
+    </record>
+    <record id="rule_travel_enquiry_company" model="ir.rule">
+        <field name="name">travel_enquiry_company</field>
+        <field name="model_id" ref="model_travel_enquiry"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_quote_company" model="ir.rule">
+        <field name="name">travel_quote_company</field>
+        <field name="model_id" ref="model_travel_quote"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_option_company" model="ir.rule">
+        <field name="name">travel_option_company</field>
+        <field name="model_id" ref="model_travel_option"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_package_company" model="ir.rule">
+        <field name="name">travel_package_company</field>
+        <field name="model_id" ref="model_travel_package"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_departure_company" model="ir.rule">
+        <field name="name">travel_departure_company</field>
+        <field name="model_id" ref="model_travel_departure"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_booking_company" model="ir.rule">
+        <field name="name">travel_booking_company</field>
+        <field name="model_id" ref="model_travel_booking"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_instalment_company" model="ir.rule">
+        <field name="name">travel_instalment_company</field>
+        <field name="model_id" ref="model_travel_instalment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_passenger_company" model="ir.rule">
+        <field name="name">travel_passenger_company</field>
+        <field name="model_id" ref="model_travel_passenger"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_traveller_company" model="ir.rule">
+        <field name="name">travel_traveller_company</field>
+        <field name="model_id" ref="model_travel_traveller"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_passport_company" model="ir.rule">
+        <field name="name">travel_passport_company</field>
+        <field name="model_id" ref="model_travel_passport"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_visa_company" model="ir.rule">
+        <field name="name">travel_visa_company</field>
+        <field name="model_id" ref="model_travel_visa"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_visa_document_company" model="ir.rule">
+        <field name="name">travel_visa_document_company</field>
+        <field name="model_id" ref="model_travel_visa_document"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_deadline_company" model="ir.rule">
+        <field name="name">travel_deadline_company</field>
+        <field name="model_id" ref="model_travel_deadline"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_day_company" model="ir.rule">
+        <field name="name">travel_day_company</field>
+        <field name="model_id" ref="model_travel_day"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_service_company" model="ir.rule">
+        <field name="name">travel_service_company</field>
+        <field name="model_id" ref="model_travel_service"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_travel_service_type_company" model="ir.rule">
+        <field name="name">travel_service_type_company</field>
+        <field name="model_id" ref="model_travel_service_type"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_travel_terms_company" model="ir.rule">
+        <field name="name">travel_terms_company</field>
+        <field name="model_id" ref="model_travel_terms"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_travel_terms_rule_company" model="ir.rule">
+        <field name="name">travel_terms_company</field>
+        <field name="model_id" ref="model_travel_terms_rule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_travel_visa_type_company" model="ir.rule">
+        <field name="name">travel_visa_type_company</field>
+        <field name="model_id" ref="model_travel_visa_type"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="rule_travel_visa_type_document_company" model="ir.rule">
+        <field name="name">travel_visa_type_document_company</field>
+        <field name="model_id" ref="model_travel_visa_type_document"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+</odoo>

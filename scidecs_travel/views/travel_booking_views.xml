@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_travel_booking_list" model="ir.ui.view">
+        <field name="name">travel.booking.list</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <tree string="Bookings" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="departure_id" optional="hide"/>
+                <field name="date_from"/>
+                <field name="date_to" optional="hide"/>
+                <field name="people"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total"/>
+                <field name="balance"/>
+                <field name="profit" optional="show" invisible="state == 'draft' and departure_id"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-warning="state == 'draft'" decoration-info="state == 'confirmed'" decoration-success="state == 'done'"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_travel_booking_kanban" model="ir.ui.view">
+        <field name="name">travel.booking.kanban</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                        <div class="d-flex justify-content-between"><field name="partner_id" class="fw-bold"/><field name="name" class="text-muted"/></div>
+                        <field name="title"/>
+                        <div class="d-flex justify-content-between"><span><field name="date_from"/>, travellers: <field name="people"/></span>
+                            <field name="state" widget="badge" decoration-warning="state == 'draft'" decoration-info="state == 'confirmed'" decoration-success="state == 'done'"/></div>
+                        <div class="d-flex justify-content-between"><span>Still to pay</span><field name="balance" widget="monetary"/></div>
+                    </div></t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_travel_booking_calendar" model="ir.ui.view">
+        <field name="name">travel.booking.calendar</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Trips" date_start="date_from" date_stop="date_to" color="user_id" mode="month" quick_create="0">
+                <field name="partner_id"/>
+                <field name="title"/>
+                <field name="people"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_travel_booking_form" model="ir.ui.view">
+        <field name="name">travel.booking.form</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking"><field name="visa_count" invisible="1"/>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Record Payment" class="btn-primary" invisible="state not in ('confirmed', 'done') or balance &lt;= 0"/>
+                    <button name="action_pay" type="object" string="Record Payment" invisible="state not in ('draft', 'cancelled') or balance &lt;= 0"/>
+                    <button name="action_pay" type="object" string="Refund" class="btn-primary" invisible="state == 'draft' or balance &gt;= 0"/>
+                    <button name="action_invoice" type="object" string="Create Invoice" invisible="not to_invoice"/>
+                    <button name="action_bills" type="object" string="Supplier Bills" invisible="not to_bill"/>
+                    <button name="action_send" type="object" string="Send by Email" invisible="state not in ('confirmed', 'done')"/>
+                    <button name="action_start_visas" type="object" string="Start Visas" invisible="state not in ('draft', 'confirmed') or not passenger_ids"/>
+                    <button name="action_done" type="object" string="Travelled" invisible="state != 'confirmed'"/>
+                    <button name="action_not_done" type="object" string="Back to Confirmed" invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state not in ('draft', 'confirmed') or not id"/>
+                    <button name="action_reopen" type="object" string="Open Again" invisible="state != 'cancelled'" groups="scidecs_travel.group_travel_manager"
+                            confirm="Take the cancellation back? Seats and suppliers have to be confirmed again."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <field name="to_invoice" invisible="1"/>
+                <field name="to_bill" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="status" invisible="not warnings"><strong>To check</strong><field name="warnings" readonly="1" nolabel="1"/></div>
+                <div class="alert alert-secondary mb-0" role="status" invisible="state != 'cancelled'">Cancelled on <field name="cancelled_on" class="oe_inline"/>. <field name="cancel_reason" class="oe_inline"/></div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="not invoice_count"><field name="invoice_count" widget="statinfo" string="Invoices"/></button>
+                        <button name="action_open_bills" type="object" class="oe_stat_button" icon="fa-truck" invisible="not bill_count"><field name="bill_count" widget="statinfo" string="Supplier Bills"/></button>
+                        <button name="action_open_visas" type="object" class="oe_stat_button" icon="fa-id-card-o" invisible="not visa_count" groups="scidecs_travel.group_travel_documents"><field name="visa_count" widget="statinfo" string="Visas"/></button>
+                    </div>
+                    <field name="company_id" invisible="1"/>
+                    <field name="currency_id" invisible="1" groups="!base.group_multi_currency"/>
+                    <div class="oe_title"><span class="text-muted"><field name="name"/></span><h1><field name="title" placeholder="A Week in Bali"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="departure_id" options="{'no_create': True}" readonly="state in ('done', 'cancelled')"/>
+                            <field name="seats_left" invisible="not departure_id"/>
+                            <field name="hold_until" invisible="state != 'draft' or not departure_id"/>
+                            <field name="destination_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="date_from" readonly="departure_id or state in ('done', 'cancelled')" force_save="1"/>
+                            <field name="date_to" readonly="departure_id or state in ('done', 'cancelled')" force_save="1"/>
+                        </group>
+                        <group>
+                            <field name="adults" readonly="state in ('done', 'cancelled')"/>
+                            <field name="children" readonly="state in ('done', 'cancelled')"/>
+                            <field name="infants" readonly="state in ('done', 'cancelled')"/>
+                            <field name="single_rooms" readonly="state in ('done', 'cancelled')"/>
+                            <field name="terms_id" options="{'no_create': True}" readonly="state in ('done', 'cancelled')"/>
+                            <field name="currency_id" groups="base.group_multi_currency" options="{'no_create': True, 'no_open': True}" readonly="state in ('done', 'cancelled')"/>
+                            <field name="user_id" widget="many2one_avatar_user" options="{'no_create': True}"/>
+                            <field name="quote_id" invisible="not quote_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Services" name="services">
+                            <field name="service_ids" readonly="state == 'cancelled'" context="{'default_booking_id': id, 'default_option_id': False, 'default_package_id': False, 'default_departure_id': False, 'form_view_ref': 'scidecs_travel.view_travel_service_form', 'kanban_view_ref': 'scidecs_travel.view_travel_service_kanban'}">
+                                <tree decoration-muted="state == 'cancelled'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="cost_currency_id" column_invisible="1"/>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="supplier_id"/>
+                                    <field name="supplier_ref" optional="show" string="Reference"/>
+                                    <field name="quantity" string="Number" optional="hide"/>
+                                    <field name="confirm_by" optional="hide"/>
+                                    <field name="balance_by" optional="show" string="Pay by"/>
+                                    <field name="free_until" optional="show"/>
+                                    <field name="cost" optional="show" string="Cost"/>
+                                    <field name="amount_total" string="Price"/>
+                                    <field name="state" widget="badge" width="100px" decoration-warning="state == 'planned'" decoration-success="state == 'confirmed'"/>
+                                    <button name="action_confirm" type="object" string="Confirm" class="btn-link" invisible="state != 'planned'"/>
+                                </tree>
+                            </field>
+                            <group>
+                                <group class="oe_subtotal_footer">
+                                    <field name="amount_untaxed"/>
+                                    <field name="amount_tax"/>
+                                    <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                                    <field name="amount_paid"/>
+                                    <field name="balance" decoration-danger="balance &gt; 0"/>
+                                </group>
+                                <group class="oe_subtotal_footer">
+                                    <field name="own_cost"/>
+                                    <field name="group_cost" invisible="not departure_id"/>
+                                    <field name="profit" class="oe_subtotal_footer_separator" invisible="state == 'draft' and departure_id"/>
+                                    <field name="margin" invisible="state == 'draft' and departure_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Travellers" name="travellers">
+                            <field name="passenger_ids" readonly="state == 'cancelled'">
+                                <tree editable="bottom" decoration-muted="state == 'cancelled'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="traveller_id" context="{'default_partner_id': parent.partner_id}"/>
+                                    <field name="kind"/>
+                                    <field name="room"/>
+                                    <field name="ticket" optional="show"/>
+                                    <field name="passport_state" widget="badge" decoration-danger="passport_state in ('missing', 'soon')" decoration-success="passport_state == 'ok'"/>
+                                    <field name="visa_state"/>
+                                    <field name="state" widget="badge" optional="hide"/>
+                                </tree>
+                                <kanban>
+                                    <templates>
+                                        <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                                            <field name="traveller_id" class="fw-bold"/>
+                                            <div>Passport: <field name="passport_state"/></div>
+                                            <field name="room" class="text-muted"/>
+                                        </div></t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                        <page string="Itinerary" name="itinerary">
+                            <field name="day_ids" context="{'form_view_ref': 'scidecs_travel.view_travel_day_form'}"/>
+                        </page>
+                        <page string="Payment Plan" name="plan">
+                            <field name="instalment_ids" readonly="state == 'cancelled'">
+                                <tree editable="bottom" decoration-danger="late">
+                                    <field name="late" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="kind"/>
+                                    <field name="value" string="Value" invisible="kind == 'rest'"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="left" sum="Still to Pay"/>
+                                </tree>
+                                <kanban>
+                                    <field name="currency_id"/>
+                                    <templates>
+                                        <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                                            <div class="d-flex justify-content-between"><field name="name" class="fw-bold"/><field name="date"/></div>
+                                            <div class="d-flex justify-content-between"><span>Still to pay</span><field name="left" widget="monetary"/></div>
+                                        </div></t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                            <button name="action_make_plan" type="object" string="Make It Again from the Conditions" class="btn-link" invisible="state not in ('draft', 'confirmed') or not id"
+                                    confirm="Replace the plan with one from the booking conditions?"/>
+                            <field name="payment_ids" readonly="1" invisible="not payment_ids">
+                                <tree string="Payments">
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="date"/>
+                                    <field name="name"/>
+                                    <field name="journal_id"/>
+                                    <field name="payment_type"/>
+                                    <field name="amount"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Papers and Notes" name="notes">
+                            <group>
+                                <field name="emergency" placeholder="Name and phone number"/>
+                                <field name="includes" placeholder="One thing on each line"/>
+                                <field name="excludes" placeholder="One thing on each line"/>
+                                <field name="internal_note"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+    <record id="view_travel_booking_search" model="ir.ui.view">
+        <field name="name">travel.booking.search</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Booking" filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]"/>
+                <field name="partner_id"/>
+                <field name="passenger_ids" string="Traveller" filter_domain="[('passenger_ids.traveller_id.name', 'ilike', self)]"/>
+                <field name="destination_id"/>
+                <field name="departure_id"/>
+                <filter name="mine" string="Mine" domain="[('user_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'confirmed'))]"/>
+                <filter name="unpaid" string="Still to Pay" domain="[('balance', '>', 0), ('state', '!=', 'draft')]"/>
+                <filter name="refund" string="To Refund" domain="[('balance', '&lt;', 0)]"/>
+                <filter name="to_invoice" string="To Invoice" domain="[('to_invoice', '=', True)]"/>
+                <separator/>
+                <filter name="date" string="Departure" date="date_from"/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                <filter name="group_destination" string="Destination" context="{'group_by': 'destination_id'}"/>
+                <filter name="group_user" string="Consultant" context="{'group_by': 'user_id'}"/>
+                <filter name="group_month" string="Month of Departure" context="{'group_by': 'date_from:month'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_travel_booking" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">travel.booking</field>
+        <field name="view_mode">tree,kanban,calendar,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bookings yet</p>
+            <p>A booking is made when a customer chooses an option of a quotation. You can also make one here, for example for a seat on a group departure.</p>
+        </field>
+    </record>
+
+    <record id="view_travel_booking_pivot" model="ir.ui.view">
+        <field name="name">travel.booking.pivot</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <pivot string="Profit">
+                <field name="date_from" interval="month" type="row"/>
+                <field name="sales_company" type="measure"/>
+                <field name="cost_company" type="measure"/>
+                <field name="profit_company" type="measure" string="Profit"/>
+                <field name="people" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_travel_booking_graph" model="ir.ui.view">
+        <field name="name">travel.booking.graph</field>
+        <field name="model">travel.booking</field>
+        <field name="arch" type="xml">
+            <graph string="Profit" type="bar" stacked="0">
+                <field name="destination_id"/>
+                <field name="profit_company" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_travel_profit_list" model="ir.ui.view">
+        <field name="name">travel.booking.profit.list</field>
+        <field name="model">travel.booking</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <tree string="Profit" create="0">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="destination_id"/>
+                <field name="date_from"/>
+                <field name="company_currency_id" column_invisible="1"/>
+                <field name="sales_company" sum="Sales"/>
+                <field name="cost_company" sum="Costs"/>
+                <field name="profit_company" sum="Profit" string="Profit"/>
+                <field name="margin"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_travel_profit" model="ir.actions.act_window">
+        <field name="name">Profit</field>
+        <field name="res_model">travel.booking</field>
+        <field name="view_mode">pivot,graph,tree</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_travel_booking_pivot')}), (0, 0, {'view_mode': 'graph', 'view_id': ref('view_travel_booking_graph')}), (0, 0, {'view_mode': 'tree', 'view_id': ref('view_travel_profit_list')})]"/>
+        <field name="domain">[('state', '!=', 'draft')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to report yet</p>
+            <p>Sales, costs and profit of confirmed, finished and cancelled bookings in the currency of the company, without tax.</p>
+        </field>
+    </record>
+</odoo>
