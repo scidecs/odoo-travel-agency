@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_quote" model="mail.template">
+        <field name="name">Travel: Quotation</field>
+        <field name="model_id" ref="model_travel_quote"/>
+        <field name="subject">{{ object.title or object.destination_id.name or 'Your trip' }} ({{ object.name }})</field>
+        <field name="email_from">{{ (object.user_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="report_template_ids" eval="[(4, ref('action_report_quote'))]"/>
+        <field name="body_html" type="html">
+<div style="font-size: 14px;">
+    <p>Dear <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+    <p>Here is our quotation <t t-out="object.name or ''">Q00001</t> with the itinerary and <t t-out="object.option_count or 0">2</t> option(s).
+    <t t-if="object.valid_until">The prices are valid until <t t-out="format_date(object.valid_until) or ''">12 May 2027</t>.</t></p>
+    <p t-if="object.note" style="white-space: pre-line;" t-out="object.note">A note</p>
+    <p>Tell us which option you like, or what we should change.</p>
+    <p t-out="object.user_id.name or ''">Your consultant</p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+    <record id="mail_template_booking" model="mail.template">
+        <field name="name">Travel: Confirmation and Itinerary</field>
+        <field name="model_id" ref="model_travel_booking"/>
+        <field name="subject">Your booking {{ object.name }}: {{ object.title or object.destination_id.name or 'your trip' }}</field>
+        <field name="email_from">{{ (object.user_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="report_template_ids" eval="[(4, ref('action_report_confirmation')), (4, ref('action_report_itinerary'))]"/>
+        <field name="body_html" type="html">
+<div style="font-size: 14px;">
+    <p>Dear <t t-out="object.partner_id.name or ''">Customer</t>,</p>
+    <p>Your trip from <t t-out="format_date(object.date_from) or ''">12 May 2027</t> to <t t-out="format_date(object.date_to) or ''">19 May 2027</t> is booked.
+    The confirmation with the payment dates and the itinerary are attached.</p>
+    <p t-out="object.user_id.name or ''">Your consultant</p>
+</div>
+        </field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>
